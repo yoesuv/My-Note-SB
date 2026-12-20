@@ -44,7 +44,6 @@ class CategoryTests {
         private const val JSON_PATH_MESSAGE = JSON_PATH_ROOT + ".message"
         private const val JSON_PATH_ERROR = JSON_PATH_ROOT + ".error"
         private const val JSON_PATH_ERRORS_NAME = JSON_PATH_ROOT + ".errors.name"
-        private const val JSON_PATH_ERRORS_COLOR = JSON_PATH_ROOT + ".errors.color"
         private const val JSON_PATH_FIRST_NAME = JSON_PATH_ROOT + "[0].name"
         private const val JSON_PATH_SECOND_NAME = JSON_PATH_ROOT + "[1].name"
         private const val CATEGORY_WORK = "Work"
@@ -57,7 +56,7 @@ class CategoryTests {
         private const val CATEGORY_NOT_FOUND_MSG = "Category not found with id:"
         private const val CATEGORY_NAME_REQUIRED_MSG = "Category name is required"
         private const val CATEGORY_NAME_LENGTH_MSG = "Category name must be between 2 and 100 characters"
-        private const val COLOR_MAX_LENGTH_MSG = "Color must be at most 20 characters"
+        private const val COLOR_MAX_LENGTH_MSG = "Color must be at most 7 characters"
         private const val INVALID_JSON_MSG = "Invalid JSON format"
         private const val CATEGORY_DELETED_MSG = "Category deleted successfully"
         private const val CATEGORY_EXISTS_MSG = "Category already exists with name:"
@@ -324,7 +323,7 @@ class CategoryTests {
         fun `should return 400 when color is too long`() {
             val request = mapOf(
                 KEY_NAME to CATEGORY_WORK,
-                KEY_COLOR to "A".repeat(21)
+                KEY_COLOR to "A".repeat(8)
             )
 
             mockMvc.perform(
@@ -334,7 +333,7 @@ class CategoryTests {
                     .content(objectMapper.writeValueAsString(request))
             )
                 .andExpect(status().isBadRequest)
-                .andExpect(jsonPath(JSON_PATH_ERRORS_COLOR).value(COLOR_MAX_LENGTH_MSG))
+                .andExpect(jsonPath(JSON_PATH_ERROR).value(COLOR_MAX_LENGTH_MSG))
         }
 
         @Test

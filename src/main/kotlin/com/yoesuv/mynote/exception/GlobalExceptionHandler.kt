@@ -6,21 +6,30 @@ import com.yoesuv.mynote.exception.errors.InvalidCredentialsException
 import com.yoesuv.mynote.exception.errors.UnauthorizedException
 import com.yoesuv.mynote.exception.errors.UserAlreadyExistsException
 import org.slf4j.LoggerFactory
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.HttpStatusCode
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.security.access.AccessDeniedException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.context.request.WebRequest
 import org.springframework.web.server.ResponseStatusException
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
 
 @RestControllerAdvice
-class GlobalExceptionHandler {
+class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
 
     private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
 
-    @ExceptionHandler(MethodArgumentNotValidException::class)
-    fun handleValidationExceptions(ex: MethodArgumentNotValidException): ResponseEntity<Map<String, Any>> {
+    override fun handleMethodArgumentNotValid(
+        ex: MethodArgumentNotValidException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest
+    ): ResponseEntity<Any> {
         val errors = ex.bindingResult.fieldErrors
             .groupBy { it.field }
             .mapValues { (_, fieldErrors) ->
@@ -28,15 +37,27 @@ class GlobalExceptionHandler {
                 notBlankError?.defaultMessage ?: fieldErrors.first().defaultMessage ?: "Invalid value"
             }
         log.warn("Validation failed: {}", errors)
-        return ResponseEntity.badRequest().body(mapOf("errors" to errors))
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body<Any>(mapOf("errors" to errors))
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException::class)
-    fun handleHttpMessageNotReadableException(ex: HttpMessageNotReadableException): ResponseEntity<Map<String, String>> {
+    override fun handleHttpMessageNotReadable(
+        ex: HttpMessageNotReadableException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest
+    ): ResponseEntity<Any> {
         log.warn("Request body parsing failed: {}", ex.message)
         return ResponseEntity
             .status(HttpStatus.BAD_REQUEST)
-            .body(mapOf("error" to "Invalid JSON format"))
+            .body<Any>(mapOf("error" to "Invalid JSON format"))
+    }
+
+    @ExceptionHandler(AccessDeniedException::class)
+    fun handleAccessDeniedException(ex: AccessDeniedException): ResponseEntity<Map<String, String>> {
+        log.warn("Access denied: {}", ex.message)
+        return ResponseEntity
+            .status(HttpStatus.FORBIDDEN)
+            .body(mapOf("error" to "Access denied"))
     }
 
     @ExceptionHandler(ResponseStatusException::class)

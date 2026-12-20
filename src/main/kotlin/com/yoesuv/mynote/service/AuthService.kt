@@ -45,10 +45,10 @@ class AuthService(
 
     fun login(request: LoginRequest): AuthResponse {
         val user = userRepository.findByEmail(request.email!!)
-            ?: throw InvalidCredentialsException("Email not registered")
+            ?: throw InvalidCredentialsException()
 
         if (!passwordEncoder.matches(request.password!!, user.passwordHash)) {
-            throw InvalidCredentialsException("Wrong password")
+            throw InvalidCredentialsException()
         }
 
         val token = jwtService.generateToken(user.email, user.id!!)

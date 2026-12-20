@@ -66,7 +66,7 @@ curl -X POST http://localhost:8080/api/auth/login \
 
 ## Error Responses
 
-### 1. Wrong Email (Email Not Registered)
+### 1. Invalid Credentials (Wrong Email)
 
 **Status Code:** `401 Unauthorized`
 
@@ -76,7 +76,7 @@ curl -X POST http://localhost:8080/api/auth/login \
 
 ```json
 {
-  "error": "Email not registered"
+  "error": "Invalid email or password"
 }
 ```
 
@@ -93,7 +93,7 @@ curl -X POST http://localhost:8080/api/auth/login \
 
 ---
 
-### 2. Wrong Password
+### 2. Invalid Credentials (Wrong Password)
 
 **Status Code:** `401 Unauthorized`
 
@@ -103,7 +103,7 @@ curl -X POST http://localhost:8080/api/auth/login \
 
 ```json
 {
-  "error": "Wrong password"
+  "error": "Invalid email or password"
 }
 ```
 
@@ -263,8 +263,8 @@ curl -X POST http://localhost:8080/api/auth/login \
 | Error Case | HTTP Status | Error Message | Error Format |
 |------------|-------------|---------------|--------------|
 | Login Success | 200 OK | - | AuthResponse object |
-| Wrong Email | 401 Unauthorized | "Email not registered" | `{"error": "..."}` |
-| Wrong Password | 401 Unauthorized | "Wrong password" | `{"error": "..."}` |
+| Wrong Email | 401 Unauthorized | "Invalid email or password" | `{"error": "..."}` |
+| Wrong Password | 401 Unauthorized | "Invalid email or password" | `{"error": "..."}` |
 | Empty Email | 400 Bad Request | "Email is required" | `{"errors": {"email": "..."}}` |
 | Invalid Email Format | 400 Bad Request | "Invalid email format" | `{"errors": {"email": "..."}}` |
 | Empty Password | 400 Bad Request | "Password is required" | `{"errors": {"password": "..."}}` |

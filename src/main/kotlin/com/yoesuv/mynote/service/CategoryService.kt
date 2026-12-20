@@ -37,6 +37,7 @@ class CategoryService(
         val user = getCurrentUser()
         val name = request.name!!.trim()
         val color = request.color?.trim()
+        validateColor(color)
 
         if (categoryRepository.existsByUserIdAndNormalizedName(user.id!!, name)) {
             throw CategoryAlreadyExistsException(name)
@@ -61,6 +62,7 @@ class CategoryService(
 
         val newName = request.name!!.trim()
         val newColor = request.color?.trim()
+        validateColor(newColor)
 
         if (categoryRepository.existsByUserIdAndNormalizedNameAndIdNot(userId, newName, id)) {
             throw CategoryAlreadyExistsException(newName)
@@ -86,6 +88,12 @@ class CategoryService(
         noteRepository.saveAll(notes)
 
         categoryRepository.delete(category)
+    }
+
+    private fun validateColor(color: String?) {
+        if (color != null && color.length > 7) {
+            throw IllegalArgumentException("Color must be at most 7 characters")
+        }
     }
 
     private fun getCurrentUser(): com.yoesuv.mynote.domain.User {

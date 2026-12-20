@@ -51,7 +51,7 @@ class JwtService(
 
     fun extractId(token: String): Long? {
         return try {
-            extractAllClaims(token)["id"] as? Long
+            (extractAllClaims(token)["id"] as? Number)?.toLong()
         } catch (e: Exception) {
             null
         }

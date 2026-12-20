@@ -102,7 +102,7 @@ class LoginTests {
                     .content(objectMapper.writeValueAsString(request))
             )
                 .andExpect(status().isUnauthorized)
-                .andExpect(jsonPath(JSON_PATH_ERROR).value("Email not registered"))
+                .andExpect(jsonPath(JSON_PATH_ERROR).value("Invalid email or password"))
         }
 
         @Test
@@ -118,7 +118,7 @@ class LoginTests {
                     .content(objectMapper.writeValueAsString(request))
             )
                 .andExpect(status().isUnauthorized)
-                .andExpect(jsonPath(JSON_PATH_ERROR).value("Wrong password"))
+                .andExpect(jsonPath(JSON_PATH_ERROR).value("Invalid email or password"))
         }
     }
 
