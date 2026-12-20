@@ -26,31 +26,28 @@ class JwtAuthenticationFilter(
             return
         }
 
-        val token = authHeader.substring(7)
+        if (SecurityContextHolder.getContext().authentication == null) {
+            val token = authHeader.substring(7)
+            val claims = jwtService.parseClaims(token)
+            val email = claims?.subject
+            val userId = (claims?.get("id") as? Number)?.toLong()
 
-        if (!jwtService.validateToken(token)) {
-            filterChain.doFilter(request, response)
-            return
-        }
+            if (claims != null && !email.isNullOrBlank() && userId != null) {
+                val authorities = emptyList<org.springframework.security.core.authority.SimpleGrantedAuthority>()
+                val userDetails = User.builder()
+                    .username(email)
+                    .password("")
+                    .authorities(authorities)
+                    .build()
 
-        val email = jwtService.extractEmail(token)
-        val userId = jwtService.extractId(token)
+                val authentication = UsernamePasswordAuthenticationToken(
+                    userDetails,
+                    userId,
+                    userDetails.authorities
+                )
 
-        if (email != null && SecurityContextHolder.getContext().authentication == null) {
-            val authorities = emptyList<org.springframework.security.core.authority.SimpleGrantedAuthority>()
-            val userDetails = User.builder()
-                .username(email)
-                .password("")
-                .authorities(authorities)
-                .build()
-
-            val authentication = UsernamePasswordAuthenticationToken(
-                userDetails,
-                userId,
-                userDetails.authorities
-            )
-
-            SecurityContextHolder.getContext().authentication = authentication
+                SecurityContextHolder.getContext().authentication = authentication
+            }
         }
 
         filterChain.doFilter(request, response)

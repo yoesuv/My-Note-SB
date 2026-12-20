@@ -46,7 +46,7 @@ class NoteService(
 
         val note = Note(
             user = user,
-            title = request.title!!.trim(),
+            title = request.title.trim(),
             content = request.content?.trim(),
             isPinned = request.isPinned,
             category = category
@@ -63,11 +63,11 @@ class NoteService(
             ?: throw EntityNotFoundException("Note", id)
 
         val category = request.categoryId?.let { categoryId ->
-            categoryRepository.findByIdAndUserId(categoryId, user.id!!)
+            categoryRepository.findByIdAndUserId(categoryId, user.id)
                 ?: throw EntityNotFoundException("Category", categoryId)
         }
 
-        note.title = request.title!!.trim()
+        note.title = request.title.trim()
         note.content = request.content?.trim()
         note.isPinned = request.isPinned
         note.category = category

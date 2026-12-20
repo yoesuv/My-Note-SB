@@ -30,7 +30,7 @@ class DemoDataSeeder(
 
     @Transactional
     override fun run(args: ApplicationArguments) {
-        if (userRepository.existsByEmail(DEMO_EMAIL)) {
+        if (userRepository.existsByEmail(DEMO_EMAIL) || userRepository.existsByEmail(JOHN_EMAIL)) {
             logger.info("Seed data already present — skipping seeder")
             return
         }

@@ -77,24 +77,25 @@ class LogoutTests {
             )
                 .andExpect(status().isOk)
                 .andExpect(jsonPath("$.message").value("Logged out successfully"))
+                .andExpect(jsonPath("$.note").value("JWT tokens are stateless; discard the token client-side, since it remains valid until it expires."))
         }
     }
 
     @Nested
     inner class AuthenticationErrors {
         @Test
-        fun `should return 403 when no token provided`() {
+        fun `should return 401 when no token provided`() {
             mockMvc.perform(post(LOGOUT_URL))
-                .andExpect(status().isForbidden)
+                .andExpect(status().isUnauthorized)
         }
 
         @Test
-        fun `should return 403 when token is invalid`() {
+        fun `should return 401 when token is invalid`() {
             mockMvc.perform(
                 post(LOGOUT_URL)
                     .header("Authorization", "Bearer invalid-token")
             )
-                .andExpect(status().isForbidden)
+                .andExpect(status().isUnauthorized)
         }
     }
 }

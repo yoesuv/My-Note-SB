@@ -12,7 +12,7 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(name = "notes")
-data class Note(
+class Note(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,4 +35,17 @@ data class Note(
     @Column(name = "is_pinned", nullable = false)
     var isPinned: Boolean = false
 
-) : BaseAuditEntity()
+) : BaseAuditEntity() {
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Note) return false
+        if (javaClass != other.javaClass) return false
+        return id != null && id == other.id
+    }
+
+    override fun hashCode(): Int = id?.hashCode() ?: 0
+
+    override fun toString(): String =
+        "Note(id=$id, title=$title, isPinned=$isPinned, userId=${user?.id}, categoryId=${category?.id})"
+}

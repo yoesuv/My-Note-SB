@@ -53,7 +53,7 @@ class NoteGetByIdTests : NoteTestBase() {
         @Test
         fun `should return 401 when not authenticated`() {
             mockMvc.perform(get(TestConstants.BASE_URL_NOTES + "/1"))
-                .andExpect(status().isForbidden)
+                .andExpect(status().isUnauthorized)
         }
     }
 }

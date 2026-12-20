@@ -9,7 +9,7 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(name = "users")
-data class User(
+class User(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,4 +24,16 @@ data class User(
     @Column(name = "password_hash", nullable = false, length = 255)
     var passwordHash: String
 
-) : BaseAuditEntity()
+) : BaseAuditEntity() {
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is User) return false
+        if (javaClass != other.javaClass) return false
+        return id != null && id == other.id
+    }
+
+    override fun hashCode(): Int = id?.hashCode() ?: 0
+
+    override fun toString(): String = "User(id=$id, fullName=$fullName)"
+}

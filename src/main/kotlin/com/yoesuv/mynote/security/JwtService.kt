@@ -2,9 +2,11 @@ package com.yoesuv.mynote.security
 
 import com.yoesuv.mynote.config.JwtProperties
 import io.jsonwebtoken.Claims
+import io.jsonwebtoken.JwtException
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.io.Decoders
 import io.jsonwebtoken.security.Keys
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import java.util.Date
 import javax.crypto.SecretKey
@@ -32,27 +34,19 @@ class JwtService(
             .compact()
     }
 
-    fun validateToken(token: String): Boolean {
+    /**
+     * Parses and validates the token once. Returns null when the token is malformed,
+     * has an invalid signature, is expired, or is otherwise invalid.
+     */
+    fun parseClaims(token: String): Claims? {
         return try {
             val claims = extractAllClaims(token)
-            !claims.expiration.before(Date())
-        } catch (e: Exception) {
-            false
-        }
-    }
-
-    fun extractEmail(token: String): String? {
-        return try {
-            extractAllClaims(token).subject
-        } catch (e: Exception) {
+            if (claims.expiration.before(Date())) null else claims
+        } catch (e: JwtException) {
+            logger.debug("Invalid JWT token: {}", e.message)
             null
-        }
-    }
-
-    fun extractId(token: String): Long? {
-        return try {
-            (extractAllClaims(token)["id"] as? Number)?.toLong()
-        } catch (e: Exception) {
+        } catch (e: IllegalArgumentException) {
+            logger.debug("Invalid JWT token: {}", e.message)
             null
         }
     }
@@ -65,4 +59,7 @@ class JwtService(
             .payload
     }
 
+    private companion object {
+        private val logger = LoggerFactory.getLogger(JwtService::class.java)
+    }
 }

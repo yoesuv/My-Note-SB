@@ -99,7 +99,7 @@ curl -X GET "http://localhost:8080/api/notes?categoryId=1" \
 
 | Status | Error | Description |
 |--------|-------|-------------|
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 
 ---
 
@@ -149,7 +149,7 @@ curl -X GET http://localhost:8080/api/notes/1 \
 
 | Status | Error | Description |
 |--------|-------|-------------|
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 | 404 | Not Found | Note not found or doesn't belong to user |
 
 ```json
@@ -180,7 +180,7 @@ POST /api/notes
 | Field | Type | Required | Validation |
 |-------|------|----------|------------|
 | title | string | Yes | 1-200 characters |
-| content | string | No | Any length |
+| content | string | No | Max 10000 characters |
 | isPinned | boolean | No | Default: false |
 | categoryId | number | No | Must belong to user if provided |
 
@@ -239,7 +239,7 @@ curl -X POST http://localhost:8080/api/notes \
 | Status | Error | Description |
 |--------|-------|-------------|
 | 400 | Bad Request | Validation error (empty title) |
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 | 404 | Not Found | Category not found (if categoryId provided) |
 
 #### Empty Title (400)
@@ -288,7 +288,7 @@ PUT /api/notes/{id}
 | Field | Type | Required | Validation |
 |-------|------|----------|------------|
 | title | string | Yes | 1-200 characters |
-| content | string | No | Any length |
+| content | string | No | Max 10000 characters |
 | isPinned | boolean | No | Default: false |
 | categoryId | number | No | Must belong to user if provided |
 
@@ -333,7 +333,7 @@ curl -X PUT http://localhost:8080/api/notes/1 \
 | Status | Error | Description |
 |--------|-------|-------------|
 | 400 | Bad Request | Validation error (empty title) |
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 | 404 | Not Found | Note not found or category not found |
 
 #### Note Not Found (404)
@@ -395,7 +395,7 @@ curl -X DELETE http://localhost:8080/api/notes/1 \
 
 | Status | Error | Description |
 |--------|-------|-------------|
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 | 404 | Not Found | Note not found or doesn't belong to user |
 
 #### Not Found (404)
@@ -440,7 +440,7 @@ curl -X DELETE http://localhost:8080/api/notes/1 \
 |-------|------|---------------|
 | title | Required, not blank | "Title is required" |
 | title | Min 1, Max 200 characters | "Title must be between 1 and 200 characters" |
-| content | Optional, any length | - |
+| content | Optional, max 10000 characters | "Content must not exceed 10000 characters" |
 | isPinned | Optional, default false | - |
 | categoryId | Optional, must exist and belong to user | "Category not found with id: ..." |
 
@@ -454,11 +454,12 @@ curl -X DELETE http://localhost:8080/api/notes/1 \
 |------------|-------------|---------------|--------------|
 | Success (Create) | 201 Created | - | NoteResponse object |
 | Success (Others) | 200 OK | - | NoteResponse object or message |
-| Unauthorized | 403 Forbidden | - | Empty response |
+| Unauthorized | 401 Unauthorized | "Unauthorized" | `{"error": "Unauthorized"}` |
 | Note Not Found | 404 Not Found | "Note not found with id: ..." | `{"error": "..."}` |
 | Category Not Found | 404 Not Found | "Category not found with id: ..." | `{"error": "..."}` |
 | Empty Title | 400 Bad Request | "Title is required" | `{"errors": {"title": "..."}}` |
 | Title Too Long | 400 Bad Request | "Title must be between 1 and 200 characters" | `{"errors": {"title": "..."}}` |
+| Content Too Long | 400 Bad Request | "Content must not exceed 10000 characters" | `{"errors": {"content": "..."}}` |
 | Invalid JSON | 400 Bad Request | "Invalid JSON format" | `{"error": "..."}` |
 
 ---

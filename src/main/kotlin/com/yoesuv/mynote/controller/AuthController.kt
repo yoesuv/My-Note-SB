@@ -32,7 +32,11 @@ class AuthController(
 
     @PostMapping("/logout")
     fun logout(): ResponseEntity<Map<String, String>> {
-        authService.logout()
-        return ResponseEntity.ok(mapOf("message" to "Logged out successfully"))
+        return ResponseEntity.ok(
+            mapOf(
+                "message" to "Logged out successfully",
+                "note" to "JWT tokens are stateless; discard the token client-side, since it remains valid until it expires."
+            )
+        )
     }
 }

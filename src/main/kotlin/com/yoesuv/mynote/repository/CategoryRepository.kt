@@ -15,7 +15,7 @@ interface CategoryRepository : JpaRepository<Category, Long> {
         select count(c) > 0
         from Category c
         where c.user.id = :userId
-          and lower(trim(c.name)) = lower(:name)
+          and lower(trim(c.name)) = lower(trim(:name))
     """)
     fun existsByUserIdAndNormalizedName(
         @Param("userId") userId: Long,
@@ -26,7 +26,7 @@ interface CategoryRepository : JpaRepository<Category, Long> {
         select count(c) > 0
         from Category c
         where c.user.id = :userId
-          and lower(trim(c.name)) = lower(:name)
+          and lower(trim(c.name)) = lower(trim(:name))
           and c.id <> :id
     """)
     fun existsByUserIdAndNormalizedNameAndIdNot(

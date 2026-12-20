@@ -23,8 +23,8 @@ Register a new user account. Creates a new user with the provided information an
 | Field | Type | Required | Validation |
 |-------|------|----------|------------|
 | fullName | string | Yes | 2-100 characters |
-| email | string | Yes | Valid email format, must be unique |
-| password | string | Yes | Minimum 6 characters |
+| email | string | Yes | Valid email format, max 254 characters, must be unique |
+| password | string | Yes | 6-100 characters |
 
 ### Request Example
 
@@ -246,18 +246,18 @@ curl -X POST http://localhost:8080/api/auth/register \
 
 ---
 
-### 7. Password Too Short
+### 7. Password Length Invalid
 
 **Status Code:** `400 Bad Request`
 
-**Condition:** The password field contains less than 6 characters.
+**Condition:** The password field contains less than 6 or more than 100 characters.
 
 **Response:**
 
 ```json
 {
   "errors": {
-    "password": "Password must be at least 6 characters"
+    "password": "Password must be between 6 and 100 characters"
   }
 }
 ```
@@ -338,8 +338,9 @@ curl -X POST http://localhost:8080/api/auth/register \
 | Full Name Too Short | 400 Bad Request | "Full name must be between 2 and 100 characters" | `{"errors": {"fullName": "..."}}` |
 | Empty Email | 400 Bad Request | "Email is required" | `{"errors": {"email": "..."}}` |
 | Invalid Email Format | 400 Bad Request | "Invalid email format" | `{"errors": {"email": "..."}}` |
+| Email Too Long | 400 Bad Request | "Email must not exceed 254 characters" | `{"errors": {"email": "..."}}` |
 | Empty Password | 400 Bad Request | "Password is required" | `{"errors": {"password": "..."}}` |
-| Password Too Short | 400 Bad Request | "Password must be at least 6 characters" | `{"errors": {"password": "..."}}` |
+| Password Length Invalid | 400 Bad Request | "Password must be between 6 and 100 characters" | `{"errors": {"password": "..."}}` |
 | Missing All Fields | 400 Bad Request | Multiple validation messages | `{"errors": {...}}` |
 | Invalid JSON | 400 Bad Request | "Invalid JSON format" | `{"error": "..."}` |
 
@@ -351,9 +352,10 @@ curl -X POST http://localhost:8080/api/auth/register \
 | fullName | Min 2, Max 100 characters | "Full name must be between 2 and 100 characters" |
 | email | Required, not blank | "Email is required" |
 | email | Valid email format | "Invalid email format" |
+| email | Max 254 characters | "Email must not exceed 254 characters" |
 | email | Must be unique | "User already exists with email: ..." |
 | password | Required, not blank | "Password is required" |
-| password | Minimum 6 characters | "Password must be at least 6 characters" |
+| password | 6-100 characters | "Password must be between 6 and 100 characters" |
 
 ## Notes
 

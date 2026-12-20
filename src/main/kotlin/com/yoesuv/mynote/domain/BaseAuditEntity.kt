@@ -19,8 +19,9 @@ abstract class BaseAuditEntity {
 
     @PrePersist
     protected fun onCreate() {
-        createdAt = LocalDateTime.now()
-        updatedAt = LocalDateTime.now()
+        val now = LocalDateTime.now()
+        createdAt = now
+        updatedAt = now
     }
 
     @PreUpdate

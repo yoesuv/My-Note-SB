@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size
 data class CategoryRequest(
     @field:NotBlank(message = "Category name is required")
     @field:Size(min = 2, max = 100, message = "Category name must be between 2 and 100 characters")
-    val name: String? = null,
+    val name: String = "",
 
     val color: String? = null
 )

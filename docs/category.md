@@ -72,7 +72,7 @@ curl -X GET http://localhost:8080/api/categories \
 
 | Status | Error | Description |
 |--------|-------|-------------|
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 
 ---
 
@@ -120,7 +120,7 @@ curl -X GET http://localhost:8080/api/categories/1 \
 
 | Status | Error | Description |
 |--------|-------|-------------|
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 | 404 | Not Found | Category not found or doesn't belong to user |
 
 ```json
@@ -183,7 +183,7 @@ curl -X POST http://localhost:8080/api/categories \
 | Status | Error | Description |
 |--------|-------|-------------|
 | 400 | Bad Request | Validation error (empty/short name) |
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 | 409 | Conflict | Category name already exists for user |
 
 #### Empty Name (400)
@@ -264,7 +264,7 @@ curl -X PUT http://localhost:8080/api/categories/1 \
 | Status | Error | Description |
 |--------|-------|-------------|
 | 400 | Bad Request | Validation error (empty/short name) |
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 | 404 | Not Found | Category not found or doesn't belong to user |
 | 409 | Conflict | Category name already exists for user |
 
@@ -325,7 +325,7 @@ curl -X DELETE http://localhost:8080/api/categories/1 \
 
 | Status | Error | Description |
 |--------|-------|-------------|
-| 403 | Forbidden | Missing or invalid JWT token |
+| 401 | Unauthorized | Missing or invalid JWT token |
 | 404 | Not Found | Category not found or doesn't belong to user |
 
 #### Not Found (404)
@@ -375,7 +375,7 @@ curl -X DELETE http://localhost:8080/api/categories/1 \
 |------------|-------------|---------------|--------------|
 | Success (Create) | 201 Created | - | CategoryResponse object |
 | Success (Others) | 200 OK | - | CategoryResponse object or message |
-| Unauthorized | 403 Forbidden | - | Empty response |
+| Unauthorized | 401 Unauthorized | "Unauthorized" | `{"error": "Unauthorized"}` |
 | Category Not Found | 404 Not Found | "Category not found with id: ..." | `{"error": "..."}` |
 | Duplicate Name | 409 Conflict | "Category already exists with name: ..." | `{"error": "..."}` |
 | Empty Name | 400 Bad Request | "Category name is required" | `{"errors": {"name": "..."}}` |

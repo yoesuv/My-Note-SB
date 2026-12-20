@@ -12,7 +12,7 @@ import jakarta.persistence.Table
 
 @Entity
 @Table(name = "categories")
-data class Category(
+class Category(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,4 +28,16 @@ data class Category(
     @Column(name = "color", length = 7)
     var color: String? = null
 
-) : BaseAuditEntity()
+) : BaseAuditEntity() {
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Category) return false
+        if (javaClass != other.javaClass) return false
+        return id != null && id == other.id
+    }
+
+    override fun hashCode(): Int = id?.hashCode() ?: 0
+
+    override fun toString(): String = "Category(id=$id, name=$name, color=$color, userId=${user?.id})"
+}

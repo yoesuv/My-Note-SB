@@ -271,6 +271,38 @@ curl -X POST http://localhost:8080/api/auth/login \
 | Missing Fields | 400 Bad Request | Multiple validation messages | `{"errors": {...}}` |
 | Invalid JSON | 400 Bad Request | "Invalid JSON format" | `{"error": "..."}` |
 
+## Logout
+
+```
+POST /api/auth/logout
+```
+
+**Authentication:** Requires a valid JWT token in the `Authorization` header.
+
+**Description:** JWT tokens are stateless, so the server does not maintain a session to invalidate. This endpoint returns a success response for client compatibility; the client must discard the token itself. The token remains valid until it expires.
+
+**Request Example:**
+
+```bash
+curl -X POST http://localhost:8080/api/auth/logout \
+  -H "Authorization: Bearer <token>"
+```
+
+**Success Response (200 OK):**
+
+```json
+{
+  "message": "Logged out successfully",
+  "note": "JWT tokens are stateless; discard the token client-side, since it remains valid until it expires."
+}
+```
+
+**Error Responses:**
+
+| Error Case | HTTP Status | Error Message | Error Format |
+|------------|-------------|---------------|--------------|
+| Missing or invalid token | 401 Unauthorized | "Unauthorized" | `{"error": "..."}` |
+
 ## Notes
 
 - **Stateless Authentication:** This API uses JWT (JSON Web Token) for stateless authentication. The token is valid for 365 days.

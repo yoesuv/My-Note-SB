@@ -33,7 +33,7 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
         val errors = ex.bindingResult.fieldErrors
             .groupBy { it.field }
             .mapValues { (_, fieldErrors) ->
-                val notBlankError = fieldErrors.find { it.defaultMessage?.contains("required") == true }
+                val notBlankError = fieldErrors.find { it.code == "NotBlank" }
                 notBlankError?.defaultMessage ?: fieldErrors.first().defaultMessage ?: "Invalid value"
             }
         log.warn("Validation failed: {}", errors)

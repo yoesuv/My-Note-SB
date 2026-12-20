@@ -135,7 +135,7 @@ class CategoryTests {
         @Test
         fun `should return 401 when not authenticated`() {
             mockMvc.perform(get(BASE_URL))
-                .andExpect(status().isForbidden)
+                .andExpect(status().isUnauthorized)
         }
     }
 
@@ -168,7 +168,7 @@ class CategoryTests {
         @Test
         fun `should return 401 when not authenticated`() {
             mockMvc.perform(get(BASE_URL + "/1"))
-                .andExpect(status().isForbidden)
+                .andExpect(status().isUnauthorized)
         }
     }
 
@@ -376,7 +376,7 @@ class CategoryTests {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(request))
             )
-                .andExpect(status().isForbidden)
+                .andExpect(status().isUnauthorized)
         }
     }
 
@@ -525,7 +525,7 @@ class CategoryTests {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(request))
             )
-                .andExpect(status().isForbidden)
+                .andExpect(status().isUnauthorized)
         }
     }
 
@@ -562,7 +562,7 @@ class CategoryTests {
         @Test
         fun `should return 401 when not authenticated`() {
             mockMvc.perform(delete(BASE_URL + "/1"))
-                .andExpect(status().isForbidden)
+                .andExpect(status().isUnauthorized)
         }
     }
 

@@ -6,8 +6,10 @@ import jakarta.validation.constraints.NotBlank
 data class LoginRequest(
     @field:NotBlank(message = "Email is required")
     @field:Email(message = "Invalid email format")
-    val email: String? = null,
+    val email: String = "",
 
     @field:NotBlank(message = "Password is required")
-    val password: String? = null
-)
+    val password: String = ""
+) {
+    override fun toString(): String = "LoginRequest(email=$email, password=***)"
+}

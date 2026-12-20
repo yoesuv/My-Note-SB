@@ -8,6 +8,7 @@ import com.yoesuv.mynote.exception.errors.EntityNotFoundException
 import com.yoesuv.mynote.repository.CategoryRepository
 import com.yoesuv.mynote.repository.NoteRepository
 import com.yoesuv.mynote.repository.UserRepository
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -35,7 +36,7 @@ class CategoryService(
     @Transactional
     fun createCategory(request: CategoryRequest): CategoryResponse {
         val user = getCurrentUser()
-        val name = request.name!!.trim()
+        val name = request.name.trim()
         val color = request.color?.trim()
         validateColor(color)
 
@@ -49,7 +50,11 @@ class CategoryService(
             color = color
         )
 
-        val savedCategory = categoryRepository.save(category)
+        val savedCategory = try {
+            categoryRepository.saveAndFlush(category)
+        } catch (e: DataIntegrityViolationException) {
+            throw CategoryAlreadyExistsException(name)
+        }
         return savedCategory.toResponse()
     }
 
@@ -60,7 +65,7 @@ class CategoryService(
         val category = categoryRepository.findByIdAndUserId(id, userId)
             ?: throw EntityNotFoundException("Category", id)
 
-        val newName = request.name!!.trim()
+        val newName = request.name.trim()
         val newColor = request.color?.trim()
         validateColor(newColor)
 
@@ -71,7 +76,11 @@ class CategoryService(
         category.name = newName
         category.color = newColor
 
-        val updatedCategory = categoryRepository.save(category)
+        val updatedCategory = try {
+            categoryRepository.saveAndFlush(category)
+        } catch (e: DataIntegrityViolationException) {
+            throw CategoryAlreadyExistsException(newName)
+        }
         return updatedCategory.toResponse()
     }
 
@@ -81,12 +90,7 @@ class CategoryService(
         val category = categoryRepository.findByIdAndUserId(id, user.id!!)
             ?: throw EntityNotFoundException("Category", id)
 
-        val notes = noteRepository.findByCategoryId(id)
-        notes.forEach { note ->
-            note.category = null
-        }
-        noteRepository.saveAll(notes)
-
+        noteRepository.clearCategoryReferences(id)
         categoryRepository.delete(category)
     }
 

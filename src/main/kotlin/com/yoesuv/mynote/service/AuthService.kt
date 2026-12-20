@@ -8,6 +8,7 @@ import com.yoesuv.mynote.exception.errors.InvalidCredentialsException
 import com.yoesuv.mynote.exception.errors.UserAlreadyExistsException
 import com.yoesuv.mynote.repository.UserRepository
 import com.yoesuv.mynote.security.JwtService
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -21,46 +22,50 @@ class AuthService(
 
     @Transactional
     fun register(request: RegisterRequest): AuthResponse {
-        val email = request.email!!
+        val email = request.email
         if (userRepository.existsByEmail(email)) {
             throw UserAlreadyExistsException(email)
         }
 
         val user = User(
-            fullName = request.fullName!!,
+            fullName = request.fullName,
             email = email,
-            passwordHash = passwordEncoder.encode(request.password!!)
+            passwordHash = passwordEncoder.encode(request.password)
         )
 
-        val savedUser = userRepository.save(user)
-        val token = jwtService.generateToken(savedUser.email, savedUser.id!!)
+        val savedUser = try {
+            userRepository.saveAndFlush(user)
+        } catch (e: DataIntegrityViolationException) {
+            throw UserAlreadyExistsException(email)
+        }
+
+        val userId = savedUser.id!!
+        val token = jwtService.generateToken(savedUser.email, userId)
 
         return AuthResponse(
             token = token,
-            userId = savedUser.id!!,
+            userId = userId,
             fullName = savedUser.fullName,
             email = savedUser.email
         )
     }
 
     fun login(request: LoginRequest): AuthResponse {
-        val user = userRepository.findByEmail(request.email!!)
+        val user = userRepository.findByEmail(request.email)
             ?: throw InvalidCredentialsException()
 
-        if (!passwordEncoder.matches(request.password!!, user.passwordHash)) {
+        if (!passwordEncoder.matches(request.password, user.passwordHash)) {
             throw InvalidCredentialsException()
         }
 
-        val token = jwtService.generateToken(user.email, user.id!!)
+        val userId = user.id!!
+        val token = jwtService.generateToken(user.email, userId)
 
         return AuthResponse(
             token = token,
-            userId = user.id!!,
+            userId = userId,
             fullName = user.fullName,
             email = user.email
         )
-    }
-
-    fun logout() {
     }
 }

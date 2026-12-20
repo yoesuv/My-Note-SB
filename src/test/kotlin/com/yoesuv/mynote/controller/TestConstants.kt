@@ -27,6 +27,7 @@ object TestConstants {
     const val JSON_PATH_MESSAGE = JSON_PATH_ROOT + ".message"
     const val JSON_PATH_ERROR = JSON_PATH_ROOT + ".error"
     const val JSON_PATH_ERRORS_TITLE = JSON_PATH_ROOT + ".errors.title"
+    const val JSON_PATH_ERRORS_CONTENT = JSON_PATH_ROOT + ".errors.content"
     const val JSON_PATH_CATEGORY_ID = JSON_PATH_ROOT + ".category.id"
     const val JSON_PATH_CATEGORY_NAME = JSON_PATH_ROOT + ".category.name"
     const val JSON_PATH_FIRST_TITLE = JSON_PATH_ROOT + "[0].title"
@@ -56,6 +57,7 @@ object TestConstants {
     const val CATEGORY_NOT_FOUND_MSG = "Category not found with id:"
     const val TITLE_REQUIRED_MSG = "Title is required"
     const val TITLE_LENGTH_MSG = "Title must be between 1 and 200 characters"
+    const val CONTENT_LENGTH_MSG = "Content must not exceed 10000 characters"
     const val INVALID_JSON_MSG = "Invalid JSON format"
     const val NOTE_DELETED_MSG = "Note deleted successfully"
 }

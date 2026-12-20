@@ -144,6 +144,23 @@ class NoteCreateTests : NoteTestBase() {
         }
 
         @Test
+        fun `should return 400 when content is too long`() {
+            val request = mapOf(
+                TestConstants.KEY_TITLE to TestConstants.NOTE_TEST_TITLE,
+                TestConstants.KEY_CONTENT to "a".repeat(10001)
+            )
+
+            mockMvc.perform(
+                post(TestConstants.BASE_URL_NOTES)
+                    .header(TestConstants.HEADER_AUTHORIZATION, TestConstants.BEARER_PREFIX + authToken)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(request))
+            )
+                .andExpect(status().isBadRequest)
+                .andExpect(jsonPath(TestConstants.JSON_PATH_ERRORS_CONTENT).value(TestConstants.CONTENT_LENGTH_MSG))
+        }
+
+        @Test
         fun `should return 400 when title is missing`() {
             val request = mapOf(
                 TestConstants.KEY_CONTENT to TestConstants.NOTE_TEST_CONTENT
@@ -183,7 +200,7 @@ class NoteCreateTests : NoteTestBase() {
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(objectMapper.writeValueAsString(request))
             )
-                .andExpect(status().isForbidden)
+                .andExpect(status().isUnauthorized)
         }
     }
 }

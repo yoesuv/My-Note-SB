@@ -205,7 +205,24 @@ class RegisterTests {
                     .content(objectMapper.writeValueAsString(request))
             )
                 .andExpect(status().isBadRequest)
-                .andExpect(jsonPath(JSON_PATH_ERRORS_PASSWORD).value("Password must be at least 6 characters"))
+                .andExpect(jsonPath(JSON_PATH_ERRORS_PASSWORD).value("Password must be between 6 and 100 characters"))
+        }
+
+        @Test
+        fun `should return 400 when password is too long`() {
+            val request = mapOf(
+                KEY_FULL_NAME to TEST_FULL_NAME,
+                KEY_EMAIL to TEST_EMAIL,
+                KEY_PASSWORD to "a".repeat(101)
+            )
+
+            mockMvc.perform(
+                post(BASE_URL)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(request))
+            )
+                .andExpect(status().isBadRequest)
+                .andExpect(jsonPath(JSON_PATH_ERRORS_PASSWORD).value("Password must be between 6 and 100 characters"))
         }
 
         @Test
