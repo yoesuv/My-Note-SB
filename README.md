@@ -82,7 +82,7 @@ flowchart TD
 
 ### Prerequisites
 
-- Java 17 or higher
+- Java 21 or higher (the build pins a Java 21 toolchain)
 - PostgreSQL 12+
 - Gradle is optional because this project includes the Gradle wrapper (`./gradlew`)
 

@@ -17,7 +17,7 @@
 - Tests are `@SpringBootTest`/MockMvc integration tests, not pure unit tests; they need PostgreSQL available at `localhost:5432` unless `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` override it.
 - Test profile defaults: database `mynotes`, user `postgres`, password `password`; Flyway is disabled and Hibernate uses `ddl-auto=create-drop`.
 - Because Hibernate uses default schema `dbo`, create it before local tests if the database is fresh: `PGPASSWORD=password psql -h localhost -U postgres -d mynotes -c "CREATE SCHEMA IF NOT EXISTS dbo;"`.
-- CI mirrors this setup with PostgreSQL 16, Java 17, schema creation, then `./gradlew test jacocoTestReport` and `./gradlew build`.
+- CI mirrors this setup with PostgreSQL 16, Java 21, schema creation, then `./gradlew test jacocoTestReport` and `./gradlew build`.
 
 ## Config And Persistence
 - Runtime config imports optional `./local.properties`; it is gitignored and should stay local.
